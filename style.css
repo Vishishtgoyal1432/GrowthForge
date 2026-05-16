@@ -1,0 +1,1761 @@
+/* ================================================
+   FINAL YEAR TRACKER — style.css
+   
+   TABLE OF CONTENTS:
+   1.  CSS Variables (colors, spacing, fonts)
+   2.  Reset & Base
+   3.  Background Canvas
+   4.  App Wrapper & Layout
+   5.  Navbar
+   6.  Navigation Buttons
+   7.  Main Content & Views
+   8.  Quote Banner
+   9.  Stats Grid
+   10. Cards
+   11. Progress Bars
+   12. Week Heatmap
+   13. Phase List (Dashboard)
+   14. View Headers
+   15. Log Form
+   16. Phase Picker
+   17. Mood Picker
+   18. Save Button
+   19. Phases View
+   20. History View
+   21. Toast Notification
+   22. Loading & Empty States
+   23. Utility Classes
+   24. Animations & Keyframes
+   25. Responsive (Tablet & Mobile)
+================================================ */
+
+
+/* ================================================
+   1. CSS VARIABLES
+   Change colors here and they update everywhere
+================================================ */
+:root {
+    /* Background colors */
+    --bg-base: #060a0f;
+    /* darkest background */
+    --bg-surface: #0d1520;
+    /* card backgrounds */
+    --bg-deep: #0a1220;
+    /* inputs, inner boxes */
+    --bg-hover: #111e30;
+    /* hover states */
+
+    /* Border colors */
+    --border: #1a2535;
+    /* standard borders */
+    --border-glow: #00f5a020;
+    /* glowing green border */
+
+    /* Accent colors */
+    --green: #00f5a0;
+    /* primary accent — neon green */
+    --cyan: #00d9f5;
+    /* secondary accent — electric cyan */
+    --orange: #f5a000;
+    /* streak, warmth */
+    --purple: #7b61ff;
+    /* mood, personality */
+    --pink: #f500a0;
+    /* CI/CD phase, highlights */
+    --red: #f55000;
+    /* blockers, danger */
+
+    /* Text colors */
+    --text-primary: #e0e8ff;
+    /* main text */
+    --text-secondary: #8099b0;
+    /* descriptions, hints */
+    --text-muted: #4a6080;
+    /* labels, placeholders */
+
+    /* Typography */
+    --font-display: 'Syne', sans-serif;
+    /* headings, numbers */
+    --font-mono: 'Space Mono', monospace;
+    /* body, labels, code */
+
+    /* Spacing */
+    --space-xs: 6px;
+    --space-sm: 12px;
+    --space-md: 20px;
+    --space-lg: 28px;
+    --space-xl: 40px;
+
+    /* Border radius */
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 14px;
+
+    /* Navbar height — used for spacing calculations */
+    --navbar-h: 64px;
+
+    /* Animation timing */
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+
+/* ================================================
+   2. RESET & BASE
+   Remove browser default styles, set font baseline
+================================================ */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html {
+    scroll-behavior: smooth;
+    /* Prevent layout shift from scrollbar appearing */
+    overflow-y: scroll;
+}
+
+body {
+    font-family: var(--font-mono);
+    background: var(--bg-base);
+    color: var(--text-primary);
+    min-height: 100vh;
+    /* Subtle noise texture over the background */
+    background-image:
+        radial-gradient(ellipse 80% 60% at 50% -20%, #00f5a008 0%, transparent 60%);
+    overflow-x: hidden;
+}
+
+/* Styled scrollbar — thin green bar */
+::-webkit-scrollbar {
+    width: 4px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--bg-base);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--green);
+    border-radius: 99px;
+}
+
+/* Remove default button styles */
+button {
+    border: none;
+    cursor: pointer;
+    font-family: var(--font-mono);
+    background: none;
+}
+
+/* Remove default input styles */
+input,
+textarea,
+select {
+    font-family: var(--font-mono);
+    border: none;
+    outline: none;
+}
+
+/* Remove number input arrows */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+}
+
+
+/* ================================================
+   3. BACKGROUND CANVAS
+   Sits behind everything, JS draws particles on it
+================================================ */
+#bg-canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    /* clicks pass through to content below */
+    z-index: 0;
+    opacity: 0.4;
+}
+
+
+/* ================================================
+   4. APP WRAPPER & LAYOUT
+================================================ */
+.app-wrapper {
+    position: relative;
+    z-index: 1;
+    /* sits above the canvas */
+    /* min-height: 100vh; */
+}
+
+.main-content {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: calc(var(--navbar-h) + 12px) 20px 10px;
+}
+
+@media (max-width: 768px) {
+
+    .main-content {
+        padding:
+            calc(var(--navbar-h) + 4px) 14px 10px;
+    }
+}
+
+/* ================================================
+   5. NAVBAR
+   Fixed at top, blurred background
+================================================ */
+.navbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: var(--navbar-h);
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    /* Frosted glass effect */
+    background: rgba(6, 10, 15, 0.85);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    /* Subtle green glow on bottom edge */
+    box-shadow: 0 1px 0 0 #00f5a008, 0 4px 20px rgba(0, 0, 0, 0.4);
+    transition: box-shadow 0.3s;
+}
+
+/* Navbar scrolled state — JS adds this class */
+.navbar.scrolled {
+    box-shadow: 0 1px 0 0 #00f5a015, 0 8px 32px rgba(0, 0, 0, 0.6);
+}
+
+.navbar__brand {
+    display: flex;
+    flex-direction: column;
+    line-height: 1;
+}
+
+.navbar__logo {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 17px;
+    color: var(--green);
+    /* Green glow on the logo text */
+    text-shadow: 0 0 20px var(--green);
+    letter-spacing: 0.02em;
+}
+
+.navbar__tagline {
+    font-size: 9px;
+    color: var(--text-muted);
+    letter-spacing: 0.14em;
+    margin-top: 3px;
+}
+
+/* Hamburger — hidden on desktop, shown on mobile */
+.navbar__hamburger {
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    padding: 8px;
+    border-radius: var(--radius-sm);
+    transition: background 0.2s;
+}
+
+.navbar__hamburger:hover {
+    background: var(--bg-surface);
+}
+
+.navbar__hamburger span {
+    display: block;
+    width: 22px;
+    height: 2px;
+    background: var(--text-secondary);
+    border-radius: 99px;
+    /* Each span transitions for the X animation */
+    transition: transform 0.3s var(--ease-out), opacity 0.3s;
+}
+
+/* X state when hamburger is open */
+.navbar__hamburger.open span:nth-child(1) {
+    transform: translateY(7px) rotate(45deg);
+}
+
+.navbar__hamburger.open span:nth-child(2) {
+    opacity: 0;
+    transform: scaleX(0);
+}
+
+.navbar__hamburger.open span:nth-child(3) {
+    transform: translateY(-7px) rotate(-45deg);
+}
+
+
+/* ================================================
+   6. NAVIGATION BUTTONS
+================================================ */
+.navbar__nav {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    white-space: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+
+    padding-bottom: 4px;
+
+    -webkit-overflow-scrolling: touch;
+}
+
+.navbar__nav::-webkit-scrollbar {
+    display: none;
+}
+
+.nav-btn {
+    flex-shrink: 0;
+
+    padding: 10px 16px;
+
+    border-radius: 999px;
+
+    font-size: 13px;
+    font-weight: 700;
+
+    color: var(--text-muted);
+
+    transition:
+        background 0.2s,
+        color 0.2s,
+        transform 0.2s;
+
+    background:
+        rgba(255, 255, 255, 0.04);
+
+    border:
+        1px solid rgba(255, 255, 255, 0.06);
+}
+
+.nav-btn:hover {
+    color: var(--green);
+    background: var(--bg-surface);
+}
+
+/* Active tab indicator */
+.nav-btn.active {
+
+    background:
+        rgba(255, 255, 255, 0.06);
+
+    color: var(--green);
+
+    border-color:
+        rgba(255, 255, 255, 0.12);
+}
+
+/* Green underline on active tab */
+.nav-btn.active::after {
+
+    content: "";
+
+    position: absolute;
+
+    left: 12px;
+    right: 12px;
+    bottom: -6px;
+
+    height: 2px;
+
+    border-radius: 999px;
+
+    background: #00f5a0;
+}
+
+@keyframes slideIn {
+    from {
+        transform: scaleX(0);
+        opacity: 0;
+    }
+
+    to {
+        transform: scaleX(1);
+        opacity: 1;
+    }
+}
+
+
+/* ================================================
+   7. MAIN CONTENT & VIEWS
+   Only the view with class "active" is visible
+================================================ */
+.view {
+    display: none;
+    /* Fade in animation when switching views */
+    animation: viewFadeIn 0.35s var(--ease-out);
+}
+
+.view.active {
+    display: block;
+}
+
+@keyframes viewFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+
+/* ================================================
+   8. QUOTE BANNER
+   Motivational quote at top of dashboard
+================================================ */
+.quote-banner {
+    background: linear-gradient(135deg, rgba(0, 245, 160, 0.05), rgba(0, 217, 245, 0.03));
+    border: 1px solid rgba(0, 245, 160, 0.15);
+    border-radius: var(--radius-lg);
+    padding: 18px 22px;
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+}
+
+/* Glowing top-left corner decoration */
+.quote-banner::before {
+    content: '';
+    position: absolute;
+    top: -30px;
+    left: -30px;
+    width: 120px;
+    height: 120px;
+    background: radial-gradient(circle, rgba(0, 245, 160, 0.12), transparent 70%);
+    pointer-events: none;
+}
+
+.quote-banner__label {
+    font-size: 10px;
+    color: rgba(0, 245, 160, 0.5);
+    letter-spacing: 0.15em;
+    margin-bottom: 8px;
+}
+
+.quote-banner__text {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(14px, 2.5vw, 17px);
+    color: var(--green);
+    line-height: 1.5;
+}
+
+
+/* ================================================
+   9. STATS GRID
+   4 cards in a row — streak, days, hours, mood
+================================================ */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.stat-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 18px 16px;
+    text-align: center;
+    /* Hover lift effect */
+    transition: transform 0.25s var(--ease-out), border-color 0.25s, box-shadow 0.25s;
+}
+
+.stat-card:hover {
+    transform: translateY(-3px);
+    border-color: rgba(0, 245, 160, 0.2);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3), 0 0 20px rgba(0, 245, 160, 0.05);
+}
+
+.stat-card__label {
+    font-size: 9px;
+    color: var(--text-muted);
+    letter-spacing: 0.12em;
+    margin-bottom: 10px;
+}
+
+.stat-card__value {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(22px, 4vw, 30px);
+    line-height: 1;
+    /* Glow effect — color comes from accent class */
+    text-shadow: 0 0 20px currentColor;
+    /* Count-up animation target */
+    transition: transform 0.3s;
+}
+
+.stat-card__sub {
+    font-size: 9px;
+    color: var(--text-muted);
+    margin-top: 6px;
+}
+
+/* Accent color classes — apply glow color */
+.accent-green {
+    color: var(--green);
+}
+
+.accent-cyan {
+    color: var(--cyan);
+}
+
+.accent-orange {
+    color: var(--orange);
+}
+
+.accent-purple {
+    color: var(--purple);
+}
+
+
+/* ================================================
+   10. CARDS
+   Generic card container used throughout
+================================================ */
+.card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    margin-bottom: 16px;
+    /* Transition for hover effects */
+    transition: border-color 0.25s;
+}
+
+.card:hover {
+    border-color: rgba(0, 245, 160, 0.1);
+}
+
+.card__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+}
+
+.card__title {
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 0.12em;
+    font-weight: 700;
+}
+
+.card__hint {
+    font-size: 10px;
+    color: var(--text-muted);
+    margin-top: 10px;
+}
+
+.bold {
+    font-weight: 700;
+}
+
+
+/* ================================================
+   11. PROGRESS BARS
+================================================ */
+.progress-track {
+    background: var(--border);
+    border-radius: 99px;
+    height: 6px;
+    overflow: hidden;
+}
+
+.progress-bar {
+    height: 100%;
+    border-radius: 99px;
+    /* Smooth width transitions — JS updates width */
+    transition: width 0.8s var(--ease-out);
+}
+
+.progress-bar--gradient {
+    background: linear-gradient(90deg, var(--green), var(--cyan));
+    /* Animated shimmer on the gradient bar */
+    background-size: 200% 100%;
+    animation: shimmer 3s linear infinite;
+}
+
+@keyframes shimmer {
+    0% {
+        background-position: 200% 0;
+    }
+
+    100% {
+        background-position: -200% 0;
+    }
+}
+
+
+/* ================================================
+   12. WEEK HEATMAP
+   7 day dots showing study activity
+================================================ */
+.week-grid {
+    display: flex;
+    gap: 8px;
+    justify-content: space-between;
+    flex-wrap: wrap;
+}
+
+.week-day {
+    flex: 1;
+    min-width: 40px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+}
+
+.week-day__label {
+    font-size: 9px;
+    color: var(--text-muted);
+    letter-spacing: 0.05em;
+}
+
+.week-day__dot {
+    width: 100%;
+    aspect-ratio: 1;
+    max-width: 52px;
+    border-radius: var(--radius-sm);
+    background: var(--bg-deep);
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    gap: 2px;
+    transition: transform 0.2s, box-shadow 0.2s;
+    cursor: default;
+}
+
+/* Logged day — green tinted */
+.week-day__dot.has-log {
+    background: linear-gradient(135deg, rgba(0, 245, 160, 0.1), rgba(0, 217, 245, 0.08));
+    border-color: rgba(0, 245, 160, 0.25);
+}
+
+.week-day__dot.has-log:hover {
+    transform: scale(1.08);
+    box-shadow: 0 4px 16px rgba(0, 245, 160, 0.15);
+}
+
+.week-day__dot .dot-hours {
+    color: var(--green);
+    font-weight: 700;
+    font-size: 10px;
+}
+
+.week-day__dot .dot-emoji {
+    font-size: 13px;
+}
+
+/* Today marker */
+.week-day__today {
+    font-size: 8px;
+    color: var(--green);
+    letter-spacing: 0.05em;
+}
+
+/* Empty day placeholder */
+.week-day__dot .dot-empty {
+    color: #2a3545;
+}
+
+
+/* ================================================
+   13. PHASE LIST (Dashboard)
+   Compact rows showing phase progress
+================================================ */
+.phase-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.phase-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    animation: fadeSlideIn 0.4s var(--ease-out) both;
+}
+
+.phase-row__num {
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+
+.phase-row__info {
+    flex: 1;
+    min-width: 0;
+    /* allows text truncation */
+}
+
+.phase-row__name {
+    font-size: 12px;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-bottom: 5px;
+}
+
+.phase-row__bar-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.phase-row__track {
+    flex: 1;
+    background: var(--border);
+    border-radius: 99px;
+    height: 4px;
+}
+
+.phase-row__fill {
+    height: 100%;
+    border-radius: 99px;
+    transition: width 0.9s var(--ease-out);
+}
+
+.phase-row__pct {
+    font-size: 10px;
+    color: var(--text-muted);
+    width: 30px;
+    text-align: right;
+    flex-shrink: 0;
+}
+
+/* ================================================
+   14. VIEW HEADERS
+================================================ */
+.view-header {
+    margin-bottom: 24px;
+}
+
+.view-title {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(22px, 5vw, 30px);
+    color: var(--text-primary);
+    line-height: 1.2;
+}
+
+.view-date {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 6px;
+}
+
+
+/* ================================================
+   15. LOG FORM
+================================================ */
+.log-form {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.form-label {
+    font-size: 10px;
+    color: var(--text-muted);
+    letter-spacing: 0.12em;
+    font-weight: 700;
+}
+
+.form-label--win {
+    color: rgba(0, 245, 160, 0.6);
+}
+
+.form-label--block {
+    color: rgba(245, 85, 0, 0.6);
+}
+
+/* Two columns on desktop (hours + mood) */
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+/* Text inputs and textarea */
+.form-input {
+    background: var(--bg-deep);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    color: var(--text-primary);
+    padding: 11px 14px;
+    font-size: 13px;
+    width: 100%;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.form-input:focus {
+    border-color: rgba(0, 245, 160, 0.3);
+    box-shadow: 0 0 0 3px rgba(0, 245, 160, 0.06);
+}
+
+.form-input::placeholder {
+    color: var(--text-muted);
+    opacity: 0.7;
+}
+
+.form-textarea {
+    resize: vertical;
+    min-height: 80px;
+    line-height: 1.6;
+}
+
+
+/* ================================================
+   16. PHASE PICKER (Log form)
+   Buttons to select which phase you're working on
+================================================ */
+.phase-picker {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.phase-pick-btn {
+    padding: 7px 14px;
+    border-radius: var(--radius-sm);
+    font-size: 11px;
+    font-weight: 700;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    background: var(--bg-deep);
+    transition: all 0.2s;
+    white-space: nowrap;
+}
+
+.phase-pick-btn:hover {
+    border-color: rgba(0, 245, 160, 0.3);
+    color: var(--text-primary);
+}
+
+/* Selected phase button — color is set dynamically by JS */
+.phase-pick-btn.selected {
+    font-weight: 700;
+}
+
+
+/* ================================================
+   17. MOOD PICKER
+================================================ */
+.mood-picker {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.mood-btn {
+    padding: 9px 14px;
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+    background: var(--bg-deep);
+    text-align: left;
+    transition: all 0.2s;
+}
+
+.mood-btn:hover {
+    border-color: rgba(0, 245, 160, 0.3);
+    color: var(--text-primary);
+    background: var(--bg-hover);
+}
+
+/* Selected mood button */
+.mood-btn.selected {
+    border-color: var(--green);
+    background: rgba(0, 245, 160, 0.08);
+    color: var(--green);
+}
+
+
+/* ================================================
+   18. SAVE BUTTON
+================================================ */
+.btn-save {
+    background: linear-gradient(135deg, var(--green), var(--cyan));
+    color: var(--bg-base);
+    border-radius: var(--radius-md);
+    padding: 14px 28px;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: 0.06em;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    transition: opacity 0.2s, transform 0.2s;
+    /* Glow beneath the button */
+    box-shadow: 0 0 24px rgba(0, 245, 160, 0.25);
+}
+
+.btn-save:hover {
+    opacity: 0.88;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 28px rgba(0, 245, 160, 0.35);
+}
+
+.btn-save:active {
+    transform: translateY(0);
+}
+
+/* Spinner inside save button */
+.btn-spinner {
+    width: 16px;
+    height: 16px;
+    border: 2px solid rgba(6, 10, 15, 0.3);
+    border-top-color: var(--bg-base);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Status message after saving */
+.save-status {
+    text-align: center;
+    font-size: 13px;
+    padding: 10px;
+    border-radius: var(--radius-sm);
+    animation: fadeIn 0.3s;
+}
+
+.save-status.success {
+    color: var(--green);
+    background: rgba(0, 245, 160, 0.08);
+    border: 1px solid rgba(0, 245, 160, 0.2);
+}
+
+.save-status.error {
+    color: var(--red);
+    background: rgba(245, 85, 0, 0.08);
+    border: 1px solid rgba(245, 85, 0, 0.2);
+}
+
+
+/* ================================================
+   19. PHASES VIEW
+   Full phase cards with sliders
+================================================ */
+.phases-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.phase-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    transition: border-color 0.3s, box-shadow 0.3s;
+    /* Staggered animation via JS-set delay */
+    animation: fadeSlideIn 0.4s var(--ease-out) both;
+}
+
+.phase-card:hover {
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+}
+
+.phase-card__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 14px;
+}
+
+.phase-card__left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.phase-card__num {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 13px;
+    flex-shrink: 0;
+}
+
+.phase-card__title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--text-primary);
+    margin-bottom: 3px;
+}
+
+.phase-card__months {
+    font-size: 10px;
+    color: var(--text-muted);
+}
+
+.phase-card__pct {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 26px;
+    line-height: 1;
+    text-shadow: 0 0 16px currentColor;
+}
+
+/* Completion badge */
+.badge-done {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 10px;
+    border-radius: 99px;
+    font-size: 10px;
+    font-weight: 700;
+    background: rgba(0, 245, 160, 0.1);
+    color: var(--green);
+    border: 1px solid rgba(0, 245, 160, 0.25);
+    margin-left: 8px;
+    animation: popIn 0.3s var(--ease-out);
+}
+
+@keyframes popIn {
+    from {
+        transform: scale(0.7);
+        opacity: 0;
+    }
+
+    to {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+/* Range slider — the progress updater */
+.phase-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 4px;
+    border-radius: 99px;
+    background: var(--border);
+    outline: none;
+    margin: 14px 0 16px;
+    cursor: pointer;
+}
+
+/* Slider thumb — the draggable circle */
+.phase-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--green);
+    cursor: pointer;
+    box-shadow: 0 0 10px rgba(0, 245, 160, 0.4);
+    transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.phase-slider::-webkit-slider-thumb:hover {
+    transform: scale(1.2);
+    box-shadow: 0 0 16px rgba(0, 245, 160, 0.6);
+}
+
+/* Topic tags */
+.topic-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 4px;
+}
+
+.topic-tag {
+    padding: 3px 10px;
+    border-radius: 99px;
+    font-size: 10px;
+    font-weight: 700;
+    /* Color set dynamically by JS using phase color */
+}
+
+/* ================================================
+   20. HISTORY VIEW
+================================================ */
+.history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.history-entry {
+    background: var(--bg-deep);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 16px;
+    transition: border-color 0.2s, transform 0.2s;
+    animation: fadeSlideIn 0.35s var(--ease-out) both;
+}
+
+.history-entry:hover {
+    border-color: rgba(0, 245, 160, 0.15);
+    transform: translateX(3px);
+}
+
+.history-entry__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.history-entry__left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.history-entry__date {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 14px;
+}
+
+.history-entry__right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.history-entry__emoji {
+    font-size: 18px;
+}
+
+.history-entry__hours {
+    color: var(--green);
+    font-weight: 700;
+    font-size: 16px;
+}
+
+.history-entry__topics {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-bottom: 6px;
+    line-height: 1.6;
+}
+
+.history-entry__win {
+    font-size: 12px;
+    color: rgba(0, 245, 160, 0.7);
+}
+
+.history-entry__blocker {
+    font-size: 12px;
+    color: rgba(245, 85, 0, 0.7);
+    margin-top: 4px;
+}
+
+/* Small badge used in history entries */
+.mini-badge {
+    padding: 2px 8px;
+    border-radius: 99px;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.mini-badge--today {
+    background: rgba(0, 245, 160, 0.12);
+    color: var(--green);
+    border: 1px solid rgba(0, 245, 160, 0.25);
+}
+
+
+/* ================================================
+   21. TOAST NOTIFICATION
+   Slides up from bottom for quick feedback
+================================================ */
+.toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 12px 20px;
+    font-size: 13px;
+    color: var(--text-primary);
+    z-index: 200;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+    transition: transform 0.4s var(--ease-out), opacity 0.4s;
+    white-space: nowrap;
+}
+
+.toast.show {
+    transform: translateX(-50%) translateY(0);
+}
+
+.toast.toast--success {
+    border-color: rgba(0, 245, 160, 0.3);
+    color: var(--green);
+}
+
+.toast.toast--error {
+    border-color: rgba(245, 85, 0, 0.3);
+    color: var(--red);
+}
+
+
+/* ================================================
+   22. LOADING & EMPTY STATES
+================================================ */
+.loading-state,
+.empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-muted);
+    font-size: 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+}
+
+/* Generic spinner element */
+.spinner {
+    width: 32px;
+    height: 32px;
+    border: 3px solid var(--border);
+    border-top-color: var(--green);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+.empty-state__icon {
+    font-size: 36px;
+}
+
+.empty-state__text {
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+
+/* ================================================
+   23. UTILITY CLASSES
+================================================ */
+.hidden {
+    display: none !important;
+}
+
+/* Fade-up animation — applied to elements on load */
+.animate-fade-up {
+    opacity: 0;
+    transform: translateY(16px);
+    animation: fadeUp 0.5s var(--ease-out) forwards;
+    animation-delay: var(--delay, 0s);
+}
+
+@keyframes fadeUp {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes fadeSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+
+/* ================================================
+   24. ANIMATIONS & KEYFRAMES
+   (Additional ones not already defined above)
+================================================ */
+
+/* Pulse glow — used on streak number */
+@keyframes pulseGlow {
+
+    0%,
+    100% {
+        text-shadow: 0 0 16px currentColor;
+    }
+
+    50% {
+        text-shadow: 0 0 32px currentColor, 0 0 60px currentColor;
+    }
+}
+
+.accent-orange.pulse {
+    animation: pulseGlow 2s ease-in-out infinite;
+}
+
+/* Number count-up animation helper */
+.counting {
+    display: inline-block;
+    transition: transform 0.1s;
+}
+
+
+/* ================================================
+   25. RESPONSIVE — TABLET (max 768px)
+================================================ */
+@media (max-width: 768px) {
+
+    /* Show hamburger, hide nav links */
+    .navbar__hamburger {
+        display: flex;
+    }
+
+    .navbar__nav {
+        /* Becomes a dropdown */
+        position: fixed;
+        top: var(--navbar-h);
+        left: 0;
+        right: 0;
+        background: rgba(6, 10, 15, 0.97);
+        backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--border);
+        flex-direction: column;
+        padding: 12px 16px 20px;
+        gap: 4px;
+        /* Hidden by default */
+        transform: translateY(-110%);
+        transition: transform 0.35s var(--ease-out);
+        z-index: 99;
+    }
+
+    /* Open state — JS adds this class */
+    .navbar__nav.open {
+        transform: translateY(0);
+    }
+
+    .nav-btn {
+        width: 100%;
+        text-align: left;
+        padding: 12px 16px;
+        font-size: 14px;
+    }
+
+    .nav-btn.active::after {
+        display: none;
+    }
+
+    /* Stats — 2x2 grid on tablet */
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    /* Log form — single column */
+    .form-row {
+        grid-template-columns: 1fr;
+    }
+
+    .main-content {
+        max-width: 860px;
+        margin: 0 auto;
+
+        padding:
+            calc(var(--navbar-h) + 4px) 14px 10px;
+    }
+}
+
+.analytics-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+    margin-top: 20px;
+}
+
+.analytics-item {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 16px;
+    padding: 18px;
+    text-align: center;
+}
+
+.analytics-value {
+    font-size: 28px;
+    font-weight: 800;
+    margin-bottom: 6px;
+    color: #00f5a0;
+}
+
+.analytics-label {
+    font-size: 12px;
+    opacity: 0.7;
+}
+
+
+
+
+.heatmap-grid {
+    display: grid;
+
+    grid-template-columns:
+        repeat(15, 1fr);
+
+    gap: 10px;
+
+    margin-top: 20px;
+}
+
+.heatmap-day {
+    aspect-ratio: 1;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.05);
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: 12px;
+    font-weight: 700;
+
+    color: rgba(255, 255, 255, 0.8);
+
+    transition: 0.3s ease;
+}
+
+.level-0 {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.level-1 {
+    background: rgba(0, 245, 160, 0.25);
+}
+
+.level-2 {
+    background: rgba(0, 245, 160, 0.55);
+}
+
+.level-3 {
+    background: rgba(0, 245, 160, 0.95);
+}
+
+.heatmap-legend {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 18px;
+    font-size: 12px;
+    opacity: 0.7;
+}
+
+.legend-box {
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+}
+
+.heatmap-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    margin-top: 12px;
+    margin-bottom: 18px;
+}
+
+.heatmap-month {
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.heatmap-nav-btn {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+
+    width: 36px;
+    height: 36px;
+
+    border-radius: 10px;
+
+    cursor: pointer;
+
+    color: white;
+}
+
+
+.ai-insights {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.ai-line {
+    padding: 14px;
+    border-radius: 14px;
+
+    background:
+        rgba(255, 255, 255, 0.04);
+
+    border:
+        1px solid rgba(255, 255, 255, 0.06);
+
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.score-wrap {
+    text-align: center;
+    padding: 20px 0;
+}
+
+.score-value {
+    font-size: 64px;
+    font-weight: 900;
+
+    color: #00f5a0;
+
+    line-height: 1;
+}
+
+.score-label {
+    margin-top: 12px;
+
+    font-size: 13px;
+
+    opacity: 0.7;
+}
+
+.burnout {
+    margin-top: 18px;
+
+    padding: 16px;
+
+    border-radius: 16px;
+
+    font-size: 14px;
+    line-height: 1.5;
+
+    border: 1px solid transparent;
+}
+
+.burnout.safe {
+    background: rgba(0, 245, 160, 0.08);
+    border-color: rgba(0, 245, 160, 0.2);
+}
+
+.burnout.warning {
+    background: rgba(255, 180, 0, 0.08);
+    border-color: rgba(255, 180, 0, 0.2);
+}
+
+.burnout.danger {
+    background: rgba(255, 80, 80, 0.08);
+    border-color: rgba(255, 80, 80, 0.2);
+}
+
+#view-ai {
+    margin-top: 0;
+    padding-top: 0;
+}
+
+#view-ai .card:first-child {
+    margin-top: 0;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* ================================================
+   RESPONSIVE — MOBILE (max 480px)
+================================================ */
+@media (max-width: 480px) {
+
+    /* Stats — keep 2 columns */
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+    }
+
+    .stat-card {
+        padding: 14px 10px;
+    }
+
+    /* Week dots — smaller */
+    .week-day {
+        min-width: 36px;
+    }
+
+    /* Phase picker — smaller text */
+    .phase-pick-btn {
+        font-size: 10px;
+        padding: 6px 10px;
+    }
+
+    /* History entries — stack more tightly */
+    .history-entry {
+        padding: 12px;
+    }
+
+    .quote-banner {
+        padding: 14px 16px;
+    }
+
+    .card {
+        padding: 16px;
+    }
+
+    /* Phases view */
+    .phase-card {
+        padding: 16px;
+    }
+
+    .phase-card__pct {
+        font-size: 22px;
+    }
+}
+
+@media (max-width: 768px) {
+
+    :root {
+        --navbar-h: 72px;
+    }
+
+    .navbar {
+
+        padding: 12px 16px;
+
+        align-items: center;
+
+        height: var(--navbar-h);
+    }
+
+    /* Show hamburger */
+    .navbar__hamburger {
+        display: flex;
+    }
+
+    /* Hidden mobile menu */
+    .navbar__nav {
+
+        position: absolute;
+
+        top: 100%;
+        left: 0;
+        right: 0;
+
+        display: none;
+
+        flex-direction: column;
+
+        gap: 10px;
+
+        padding: 14px;
+
+        background:
+            rgba(6,10,15,0.96);
+
+        backdrop-filter: blur(12px);
+
+        border-bottom:
+            1px solid var(--border);
+    }
+
+    /* Open state */
+    .navbar__nav.open {
+        display: flex;
+    }
+
+    .nav-btn {
+        width: 100%;
+        text-align: left;
+    }
+
+    .main-content {
+        padding:
+            calc(var(--navbar-h) + 16px)
+            14px
+            10px;
+    }
+
+    .stats-grid {
+        grid-template-columns:
+            repeat(2, 1fr);
+
+        gap: 10px;
+    }
+}

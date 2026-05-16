@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <!-- Makes the page look correct on mobile phones -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Final Year | Cloud & DevOps Journey</title>
+
+    <!-- ============================================
+       FONTS — loaded from Google Fonts
+       Syne        → headings, numbers, titles
+       Space Mono  → body text, labels, code-feel
+  ============================================ -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap"
+        rel="stylesheet" />
+
+    <!-- Our stylesheet -->
+    <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+
+    <!-- ============================================
+       BACKGROUND CANVAS
+       JS will draw animated particles here
+  ============================================ -->
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- ============================================
+       PAGE WRAPPER — everything sits inside this
+  ============================================ -->
+    <div class="app-wrapper">
+
+        <!-- ==========================================
+         TOP NAVIGATION BAR
+         Logo on left, nav tabs on right
+    ========================================== -->
+        <header class="navbar" id="navbar">
+            <div class="navbar__brand">
+                <span class="navbar__logo">FINAL YEAR</span>
+                <span class="navbar__tagline">CLOUD · DEVOPS · JOURNEY</span>
+            </div>
+
+            <!-- Hamburger button — only visible on mobile -->
+            <button class="navbar__hamburger" id="hamburger" aria-label="Toggle menu">
+                <span></span><span></span><span></span>
+            </button>
+
+            <!-- Navigation tabs -->
+            <nav class="navbar__nav" id="main-nav">
+                <button class="nav-btn" data-view="dashboard">Dashboard</button>
+                <button class="nav-btn" data-view="log">Log Today</button>
+                <button class="nav-btn" data-view="phases">Phases</button>
+                <button class="nav-btn" data-view="history">History</button>
+                <button class="nav-btn" data-view="ai">🤖 AI LAB</button>
+            </nav>
+        </header>
+
+        <!-- ==========================================
+         MAIN CONTENT AREA
+         Only one view is visible at a time
+         JS swaps the "active" class to show/hide
+    ========================================== -->
+        <main class="main-content">
+
+            <!-- ========================================
+           VIEW 1: DASHBOARD
+           Shows stats, 7-day heatmap, phase list
+      ======================================== -->
+            <section class="view active" id="view-dashboard">
+
+                <!-- Motivational quote — changes randomly each load -->
+                <div class="quote-banner animate-fade-up">
+                    <div class="quote-banner__label">TODAY'S FUEL</div>
+                    <div class="quote-banner__text" id="quote-text">Loading...</div>
+                </div>
+
+                <!-- 4 stat cards in a row -->
+                <div class="stats-grid">
+                    <div class="stat-card animate-fade-up" style="--delay: 0.1s">
+                        <div class="stat-card__label">STREAK</div>
+                        <div class="stat-card__value accent-orange" id="stat-streak">0</div>
+                        <div class="stat-card__sub">days in a row</div>
+                    </div>
+                    <div class="stat-card animate-fade-up" style="--delay: 0.15s">
+                        <div class="stat-card__label">TOTAL DAYS</div>
+                        <div class="stat-card__value accent-green" id="stat-days">0</div>
+                        <div class="stat-card__sub">logged</div>
+                    </div>
+                    <div class="stat-card animate-fade-up" style="--delay: 0.2s">
+                        <div class="stat-card__label">HOURS</div>
+                        <div class="stat-card__value accent-cyan" id="stat-hours">0h</div>
+                        <div class="stat-card__sub">total studied</div>
+                    </div>
+                    <div class="stat-card animate-fade-up" style="--delay: 0.25s">
+                        <div class="stat-card__label">AVG MOOD</div>
+                        <div class="stat-card__value accent-purple" id="stat-mood">—</div>
+                        <div class="stat-card__sub">energy level</div>
+                    </div>
+                </div>
+
+                <!-- Overall roadmap progress bar -->
+                <div class="card animate-fade-up" style="--delay: 0.3s">
+                    <div class="card__header">
+                        <span class="card__title">OVERALL ROADMAP PROGRESS</span>
+                        <span class="accent-green bold" id="overall-pct">0%</span>
+                    </div>
+                    <div class="progress-track">
+                        <div class="progress-bar progress-bar--gradient" id="overall-bar" style="width: 0%"></div>
+                    </div>
+                    <div class="card__hint">Update each phase in the Phases tab</div>
+                </div>
+
+                <!-- Activity Heatmap -->
+                <div class="card animate-fade-up" style="--delay: 0.35s">
+
+                    <div class="card__header">
+                        <span class="card__title">🔥 ACTIVITY HEATMAP</span>
+                    </div>
+
+
+                    <div class="heatmap-top">
+
+                        <button class="heatmap-nav-btn" id="prev-month">
+                            ←
+                        </button>
+
+                        <div class="heatmap-month" id="heatmap-month">
+                            May 2026
+                        </div>
+
+                        <button class="heatmap-nav-btn" id="next-month">
+                            →
+                        </button>
+
+                    </div>
+
+                    <div class="heatmap-grid" id="heatmap-grid"></div>
+
+                    <div class="heatmap-legend">
+                        <span>Less</span>
+
+                        <div class="legend-box level-0"></div>
+                        <div class="legend-box level-1"></div>
+                        <div class="legend-box level-2"></div>
+                        <div class="legend-box level-3"></div>
+
+                        <span>More</span>
+                    </div>
+
+                </div>
+
+
+
+                <!-- Phase status list -->
+                <div class="card animate-fade-up" style="--delay: 0.4s">
+                    <div class="card__header">
+                        <span class="card__title">PHASE STATUS</span>
+                    </div>
+                    <!-- JS fills this with phase rows -->
+                    <div class="phase-list" id="dashboard-phase-list"></div>
+                </div>
+                <!-- Weekly Analytics -->
+                <div class="card analytics-card animate-fade-up" style="--delay: 0.45s">
+
+                    <div class="card__header">
+                        <span class="card__title">📊 WEEKLY ANALYTICS</span>
+                    </div>
+
+                    <div class="analytics-grid">
+
+                        <div class="analytics-item">
+                            <div class="analytics-value" id="weekly-hours">0</div>
+                            <div class="analytics-label">Hours This Week</div>
+                        </div>
+
+                        <div class="analytics-item">
+                            <div class="analytics-value" id="weekly-logs">0</div>
+                            <div class="analytics-label">Logs This Week</div>
+                        </div>
+
+                        <div class="analytics-item">
+                            <div class="analytics-value" id="top-phase">-</div>
+                            <div class="analytics-label">Top Phase</div>
+                        </div>
+
+                        <div class="analytics-item">
+                            <div class="analytics-value" id="avg-mood">-</div>
+                            <div class="analytics-label">Avg Mood</div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- ========================================
+           VIEW 2: DAILY LOG
+           Form to log what you did today
+      ======================================== -->
+            <section class="view" id="view-log">
+
+                <div class="view-header animate-fade-up">
+                    <h2 class="view-title" id="log-title">LOG TODAY</h2>
+                    <div class="view-date" id="log-date"></div>
+                </div>
+
+                <!-- The log form card -->
+                <div class="card log-form animate-fade-up" style="--delay: 0.1s">
+
+                    <!-- Which phase are you working on today -->
+                    <div class="form-group">
+                        <label class="form-label">CURRENT PHASE</label>
+                        <div class="phase-picker" id="phase-picker">
+                            <!-- JS fills these buttons dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- Hours + Mood side by side on desktop -->
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label" for="input-hours">HOURS STUDIED</label>
+                            <input class="form-input" type="number" id="input-hours" min="0" max="24" step="0.5"
+                                placeholder="e.g. 2.5" />
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">ENERGY / MOOD</label>
+                            <!-- Mood buttons — JS handles selection -->
+                            <div class="mood-picker" id="mood-picker">
+                                <button class="mood-btn" data-mood="5" data-label="🔥 Unstoppable">🔥
+                                    Unstoppable</button>
+                                <button class="mood-btn" data-mood="4" data-label="💪 Solid">💪 Solid</button>
+                                <button class="mood-btn" data-mood="3" data-label="😐 Okay">😐 Okay</button>
+                                <button class="mood-btn" data-mood="2" data-label="😴 Tired">😴 Tired</button>
+                                <button class="mood-btn" data-mood="1" data-label="🌧️ Struggling">🌧️
+                                    Struggling</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- What did you actually study today -->
+                    <div class="form-group">
+                        <label class="form-label" for="input-topics">WHAT DID YOU LEARN / DO TODAY?</label>
+                        <textarea class="form-input form-textarea" id="input-topics" rows="3"
+                            placeholder="e.g. Finished REST API module, built CRUD endpoints, tested with Postman..."></textarea>
+                    </div>
+
+                    <!-- Today's win — forces positive reflection -->
+                    <div class="form-group">
+                        <label class="form-label form-label--win" for="input-win">🏆 TODAY'S WIN</label>
+                        <input class="form-input" type="text" id="input-win"
+                            placeholder="What went well? Even small ones count." />
+                    </div>
+
+                    <!-- Blocker — tracks what's slowing you down -->
+                    <div class="form-group">
+                        <label class="form-label form-label--block" for="input-blocker">🚧 BLOCKER / STRUGGLE</label>
+                        <input class="form-input" type="text" id="input-blocker"
+                            placeholder="What stopped you? What confused you?" />
+                    </div>
+
+                    <!-- Save button -->
+                    <button class="btn-save" id="btn-save">
+                        <span id="btn-save-text">SAVE TODAY'S LOG</span>
+                        <!-- Spinner shown while saving to Google Sheets -->
+                        <span class="btn-spinner hidden" id="btn-spinner"></span>
+                    </button>
+
+                    <!-- Status message — shown after save -->
+                    <div class="save-status hidden" id="save-status"></div>
+
+                </div>
+            </section>
+
+            <!-- ========================================
+           VIEW 3: PHASES
+           All 8 phases with sliders to track %
+      ======================================== -->
+            <section class="view" id="view-phases">
+
+                <div class="view-header animate-fade-up">
+                    <h2 class="view-title">ROADMAP PHASES</h2>
+                    <div class="view-date">Drag sliders to update progress</div>
+                </div>
+
+                <!-- JS fills this with phase cards -->
+                <div class="phases-list" id="phases-list"></div>
+
+            </section>
+
+            <!-- ========================================
+           VIEW 4: HISTORY
+           All past logs shown newest first
+      ======================================== -->
+            <section class="view" id="view-history">
+
+                <div class="view-header animate-fade-up">
+                    <h2 class="view-title">LOG HISTORY</h2>
+                    <div class="view-date" id="history-summary"></div>
+                </div>
+
+                <!-- Loading state -->
+                <div class="loading-state hidden" id="history-loading">
+                    <div class="spinner"></div>
+                    <div>Loading your logs...</div>
+                </div>
+
+                <!-- Empty state -->
+                <div class="empty-state hidden" id="history-empty">
+                    <div class="empty-state__icon">📋</div>
+                    <div class="empty-state__text">No logs yet. Go to Log Today and start Day 1.</div>
+                </div>
+
+                <!-- JS fills this with log entry cards -->
+                <div class="history-list" id="history-list"></div>
+
+            </section>
+
+        </main>
+
+    </div><!-- end .app-wrapper -->
+
+    <!-- ============================================
+       TOAST NOTIFICATION
+       Pops up at bottom of screen for feedback
+  ============================================ -->
+    <div class="toast hidden" id="toast">
+        <span id="toast-message"></span>
+    </div>
+
+    <!-- AI LAB VIEW -->
+    <section class="view" id="view-ai">
+        <div class="view-header animate-fade-up">
+            <h2 class="view-title" id="log-title">AI Insights </h2>
+            <div class="view-date" id="log-date"></div>
+        </div>
+
+        <!-- AI Insights -->
+        <div class="card">
+
+            <div class="card__header">
+                <span class="card__title">
+                    🤖 AI INSIGHTS
+                </span>
+            </div>
+
+            <div class="ai-insights" id="ai-insights"></div>
+
+        </div>
+
+
+        <!-- Burnout Monitor -->
+        <div class="card">
+
+            <div class="card__header">
+                <span class="card__title">
+                    🧠 BURNOUT MONITOR
+                </span>
+            </div>
+
+            <div id="burnout-status"></div>
+
+        </div>
+
+
+        <!-- Weekly Report -->
+        <div class="card">
+
+            <div class="card__header">
+                <span class="card__title">
+                    📊 WEEKLY REPORT
+                </span>
+            </div>
+
+            <div id="weekly-report"></div>
+
+        </div>
+
+
+        <!-- Productivity Score -->
+        <div class="card">
+
+            <div class="card__header">
+                <span class="card__title">
+                    ⚡ PRODUCTIVITY SCORE
+                </span>
+            </div>
+
+            <div class="score-wrap">
+
+                <div class="score-value" id="productivity-score">
+                    0
+                </div>
+
+                <div class="score-label">
+                    Based on consistency,
+                    effort & learning quality
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+
+
+
+
+
+
+
+    <!-- ============================================
+       SCRIPTS — loaded at bottom so HTML renders first
+       1. config.js  → your Google Sheets URL goes here
+       2. data.js    → all data (phases, quotes, moods)
+       3. api.js     → talks to Google Sheets
+       4. ui.js      → renders all UI components
+       5. anim.js    → all animations and canvas
+       6. app.js     → main controller, ties everything together
+  ============================================ -->
+    <script src="config.js"></script>
+    <script src="data.js"></script>
+    <script src="api.js"></script>
+    <script src="ui.js"></script>
+    <!-- <script src="anim.js"></script> -->
+    <script src="app.js"></script>
+
+</body>
+
+</html>
