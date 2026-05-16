@@ -1456,7 +1456,6 @@ input[type="number"]::-webkit-outer-spin-button {
 
 
 
-
 .heatmap-grid {
     display: grid;
 
@@ -1757,5 +1756,31 @@ input[type="number"]::-webkit-outer-spin-button {
             repeat(2, 1fr);
 
         gap: 10px;
+    }
+}
+
+
+
+@media (max-width: 480px) {
+
+     .heatmap-grid {
+
+        grid-template-columns:
+            repeat(7, 1fr);
+
+        gap: 8px;
+    }
+
+    .heatmap-day {
+
+        width: 28px;
+        height: 28px;
+
+        font-size: 11px;
+    }
+
+    .heatmap-header {
+
+        margin-bottom: 18px;
     }
 }
